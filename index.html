@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>موشن ستوديو — صانع فيديوهات موشن جرافيك عربية</title>
+  <meta name="description" content="تطبيق ويب عربي مجاني يعمل بالكامل في المتصفح لصناعة فيديوهات موشن جرافيك رأسية 720×1280 مع صوت وتصدير للموبايل.">
+  <meta name="theme-color" content="#081226">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="موشن ستوديو">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="شعار موشن ستوديو" class="brand-logo">
+        <div class="brand-text">
+          <h1>موشن ستوديو</h1>
+          <span class="brand-sub"><span dir="ltr">720×1280</span> · يعمل بدون سيرفر</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-install" class="btn-chip hidden" type="button" aria-label="تثبيت التطبيق">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>تثبيت</span>
+        </button>
+
+        <button id="btn-gemini-modal" class="btn-chip" type="button" aria-label="إعدادات مفتاح Gemini">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span id="gemini-chip-label">مفتاح Gemini</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Editor Panel (Right on desktop, tab-switched on mobile) -->
+      <aside class="editor-pane" id="editor-pane">
+        <!-- Desktop Tabs -->
+        <nav class="desk-tabs" aria-label="أقسام المحرر">
+          <button class="desk-tab active" data-tab="script" type="button">السكريبت</button>
+          <button class="desk-tab" data-tab="scenes" type="button">المشاهد</button>
+          <button class="desk-tab" data-tab="audio" type="button">الصوت والمظهر</button>
+          <button class="desk-tab" data-tab="export" type="button">التصدير</button>
+        </nav>
+
+        <div class="editor-scroll">
+          <!-- SCRIPT TAB -->
+          <section class="panel" id="panel-script" data-panel="script">
+            <div class="panel-head">
+              <h2>الموضوع أو السكريبت</h2>
+              <p>اكتب فكرة أو نص كامل، ثم قسّمه لمشاهد مباشرة — أو استخدم مفتاح Gemini الخاص بك اختياريًا.</p>
+            </div>
+
+            <div class="field">
+              <label for="script-input">النص أو فكرة الفيديو</label>
+              <textarea id="script-input" rows="7" placeholder="مثال:
+لماذا يتفوق الفيديو القصير في الوصول؟
+الأرقام تؤكد أن المشاهد الرأسية تحصل على ضعف التفاعل.
+
+كيف تبدأ بدون تكلفة؟
+استخدم موشن ستوديو لكتابة السكريبت وتصدير الفيديو من هاتفك."></textarea>
+            </div>
+
+            <div class="action-stack">
+              <button id="btn-split-local" class="btn btn-secondary btn-block" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>تقسيم تلقائي بدون مفتاح</span>
+              </button>
+
+              <div class="ai-box">
+                <div class="ai-box-row">
+                  <div class="field compact">
+                    <label for="ai-scene-count">عدد المشاهد</label>
+                    <select id="ai-scene-count">
+                      <option value="3">3 مشاهد</option>
+                      <option value="4" selected>4 مشاهد</option>
+                      <option value="5">5 مشاهد</option>
+                      <option value="6">6 مشاهد</option>
+                      <option value="8">8 مشاهد</option>
+                    </select>
+                  </div>
+                  <div class="field compact">
+                    <label for="ai-tone">الأسلوب</label>
+                    <select id="ai-tone">
+                      <option value="مشوّق واحترافي" selected>مشوّق واحترافي</option>
+                      <option value="تعليمي مبسط">تعليمي مبسط</option>
+                      <option value="تسويقي مقنع">تسويقي مقنع</option>
+                      <option value="سريع ومباشر">سريع ومباشر</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button id="btn-generate-gemini" class="btn btn-primary btn-block" type="button">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+                  <span>كتابة وتقسيم بـ Gemini (اختياري)</span>
+                </button>
+
+                <p class="hint-line">
+                  <span id="gemini-inline-status">لا يوجد مفتاح محفوظ حاليًا — لا يتم تخزين أي مفتاح في الكود.</span>
+                  <button id="btn-open-key-inline" class="link-btn" type="button">إدخال المفتاح</button>
+                </p>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="quick-templates">
+              <span class="mini-label">جرّب فكرة جاهزة:</span>
+              <div class="chip-row">
+                <button class="sample-chip" data-sample="ai" type="button">الذكاء الاصطناعي</button>
+                <button class="sample-chip" data-sample="marketing" type="button">نصائح تسويق</button>
+                <button class="sample-chip" data-sample="productivity" type="button">إدارة الوقت</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SCENES TAB -->
+          <section class="panel hidden" id="panel-scenes" data-panel="scenes">
+            <div class="panel-head row-between">
+              <div>
+                <h2>المشاهد <span id="scenes-count-badge" class="count-tag">4</span></h2>
+                <p>إجمالي المدة: <strong id="total-duration-label">17.5 ثانية</strong></p>
+              </div>
+              <button id="btn-add-scene" class="btn btn-primary btn-sm" type="button">+ مشهد</button>
+            </div>
+
+            <div id="scene-list" class="scene-list" role="list"></div>
+
+            <div class="scene-editor" id="scene-editor">
+              <div class="editor-header">
+                <h3 id="editor-scene-title">تعديل المشهد 1</h3>
+                <div class="editor-mini-actions">
+                  <button id="btn-scene-up" class="icon-btn" type="button" title="نقل لأعلى" aria-label="نقل المشهد لأعلى">↑</button>
+                  <button id="btn-scene-down" class="icon-btn" type="button" title="نقل لأسفل" aria-label="نقل المشهد لأسفل">↓</button>
+                  <button id="btn-scene-dup" class="icon-btn" type="button" title="تكرار" aria-label="تكرار المشهد">⧉</button>
+                  <button id="btn-scene-del" class="icon-btn danger" type="button" title="حذف" aria-label="حذف المشهد">✕</button>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field compact">
+                  <label for="ed-badge">شارة قصيرة (اختياري)</label>
+                  <input id="ed-badge" type="text" maxlength="26" placeholder="مثال: الخطوة الأولى">
+                </div>
+                <div class="field compact">
+                  <label for="ed-camera">حركة الكاميرا</label>
+                  <select id="ed-camera"></select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="ed-title">العنوان الرئيسي</label>
+                <input id="ed-title" type="text" maxlength="70" placeholder="عنوان المشهد">
+              </div>
+
+              <div class="field">
+                <label for="ed-subtitle">السطر الفرعي</label>
+                <input id="ed-subtitle" type="text" maxlength="100" placeholder="سطر فرعي يشرح الفكرة">
+              </div>
+
+              <div class="field">
+                <label for="ed-caption">الكابشن أسفل الفيديو</label>
+                <textarea id="ed-caption" rows="2" maxlength="170" placeholder="النص الذي يظهر داخل شريط الكابشن السفلي"></textarea>
+              </div>
+
+              <div class="field">
+                <div class="label-between">
+                  <label for="ed-duration">مدة المشهد</label>
+                  <span class="value-pill"><span id="ed-duration-val">4.0</span> ث</span>
+                </div>
+                <input id="ed-duration" type="range" min="1.5" max="15" step="0.5" value="4">
+              </div>
+
+              <div class="field">
+                <label>أيقونة المشهد</label>
+                <div id="icon-picker" class="icon-picker"></div>
+              </div>
+
+              <div class="field">
+                <label>صورة المشهد (اختياري)</label>
+                <div class="media-upload-row">
+                  <label class="btn btn-secondary btn-sm file-btn" for="ed-image-file">
+                    <span>رفع صورة</span>
+                    <input id="ed-image-file" type="file" accept="image/*" hidden>
+                  </label>
+                  <select id="ed-image-mode" class="compact-select" aria-label="طريقة عرض الصورة">
+                    <option value="card">داخل كارت عائم</option>
+                    <option value="bg">خلفية شفافة</option>
+                  </select>
+                  <button id="btn-clear-image" class="btn btn-ghost btn-sm hidden" type="button">إزالة</button>
+                </div>
+                <div id="ed-image-preview" class="image-preview hidden"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- AUDIO & STYLE TAB -->
+          <section class="panel hidden" id="panel-audio" data-panel="audio">
+            <div class="panel-head">
+              <h2>الصوت والمظهر</h2>
+              <p>أضف تعليقًا صوتيًا أو خلفية موسيقية، وخصّص ألوان المشاهد التكنولوجية.</p>
+            </div>
+
+            <div class="card-block">
+              <div class="label-between">
+                <h3>ملف الصوت</h3>
+                <span id="audio-status-badge" class="mini-status">بدون صوت</span>
+              </div>
+
+              <div class="media-upload-row">
+                <label class="btn btn-primary btn-block file-btn" for="audio-file-input">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  <span id="audio-btn-text">رفع ملف صوت (MP3 / WAV / M4A)</span>
+                  <input id="audio-file-input" type="file" accept="audio/*" hidden>
+                </label>
+              </div>
+
+              <div id="audio-meta-box" class="audio-meta hidden">
+                <div class="audio-meta-info">
+                  <strong id="audio-file-name">voice.mp3</strong>
+                  <span id="audio-file-details">00:18 · 320 ك.ب</span>
+                </div>
+                <button id="btn-remove-audio" class="icon-btn danger" type="button" aria-label="حذف الصوت">✕</button>
+              </div>
+
+              <div id="audio-controls" class="audio-controls hidden">
+                <div class="field">
+                  <div class="label-between">
+                    <label for="audio-volume">مستوى الصوت</label>
+                    <span class="value-pill"><span id="audio-volume-val">90</span>%</span>
+                  </div>
+                  <input id="audio-volume" type="range" min="0" max="100" step="5" value="90">
+                </div>
+                <button id="btn-sync-audio" class="btn btn-secondary btn-block btn-sm" type="button">
+                  توزيع مدة المشاهد لتطابق الصوت
+                </button>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h3>لوحة الألوان الكحلية</h3>
+              <div class="theme-grid" id="theme-grid">
+                <button class="theme-swatch active" data-theme="cyan" type="button">
+                  <span class="swatch-dot" style="background: linear-gradient(135deg, #07152e, #38bdf8);"></span>
+                  <span>كحلي سماوي</span>
+                </button>
+                <button class="theme-swatch" data-theme="royal" type="button">
+                  <span class="swatch-dot" style="background: linear-gradient(135deg, #0b1638, #60a5fa);"></span>
+                  <span>أزرق ملكي</span>
+                </button>
+                <button class="theme-swatch" data-theme="teal" type="button">
+                  <span class="swatch-dot" style="background: linear-gradient(135deg, #061c2c, #2dd4bf);"></span>
+                  <span>كحلي زمردي</span>
+                </button>
+              </div>
+
+              <div class="field" style="margin-top: 16px;">
+                <label for="brand-tag-input">اسم القناة أو الحساب أعلى الفيديو (اختياري)</label>
+                <input id="brand-tag-input" type="text" maxlength="28" placeholder="مثال: @yourchannel">
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h3>مسودة المشروع</h3>
+              <p class="small-muted">يتم حفظ النصوص والإعدادات تلقائيًا داخل متصفحك فقط.</p>
+              <button id="btn-reset-demo" class="btn btn-ghost btn-block btn-sm" type="button">
+                استعادة المشاهد النموذجية
+              </button>
+            </div>
+          </section>
+
+          <!-- EXPORT TAB -->
+          <section class="panel hidden" id="panel-export" data-panel="export">
+            <div class="panel-head">
+              <h2>تصدير الفيديو</h2>
+              <p>يتم التسجيل محليًا داخل المتصفح بمقاس <span dir="ltr">720×1280</span> و30 إطارًا/ثانية مع الصوت إن وُجد.</p>
+            </div>
+
+            <div class="export-summary">
+              <div class="summary-item">
+                <span>المقاس</span>
+                <strong dir="ltr">720 × 1280</strong>
+              </div>
+              <div class="summary-item">
+                <span>الصيغة المتاحة</span>
+                <strong id="export-format-label">جاري الفحص...</strong>
+              </div>
+              <div class="summary-item">
+                <span>المدة</span>
+                <strong id="export-duration-label">17.5 ث</strong>
+              </div>
+              <div class="summary-item">
+                <span>الصوت</span>
+                <strong id="export-audio-label">بدون</strong>
+              </div>
+            </div>
+
+            <div class="info-note" id="export-compat-note">
+              اترك هذه الصفحة مفتوحة أثناء التصدير حتى يكتمل تسجيل كل المشاهد بسلاسة.
+            </div>
+
+            <button id="btn-export-start" class="btn btn-primary btn-lg btn-block" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>تصدير الفيديو الآن</span>
+            </button>
+
+            <div id="export-result-card" class="result-card hidden">
+              <div class="result-meta">
+                <strong>الفيديو جاهز للتحميل</strong>
+                <span id="result-details">MP4 · 4.2 م.ب</span>
+              </div>
+              <video id="result-video" controls playsinline></video>
+              <div class="result-actions">
+                <a id="btn-download-video" class="btn btn-primary btn-block" download="motion-studio.mp4">تحميل الفيديو</a>
+                <button id="btn-share-video" class="btn btn-secondary btn-block hidden" type="button">مشاركة / حفظ للموبايل</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Live Preview Stage (Left on desktop, dedicated tab on mobile) -->
+      <section class="stage-pane" id="stage-pane" aria-label="معاينة الفيديو المباشرة">
+        <div class="canvas-frame">
+          <canvas id="preview-canvas" width="720" height="1280"></canvas>
+          <button id="canvas-tap-toggle" class="canvas-overlay-btn" type="button" aria-label="تشغيل أو إيقاف المعاينة"></button>
+        </div>
+
+        <div class="player-bar">
+          <div class="player-controls-row">
+            <button id="btn-play" class="play-btn" type="button" aria-label="تشغيل">
+              <svg id="play-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+
+            <button id="btn-restart" class="icon-btn" type="button" title="من البداية" aria-label="إعادة من البداية">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+
+            <div class="timeline-wrap">
+              <input id="timeline-slider" type="range" min="0" max="17.5" step="0.05" value="0" aria-label="شريط الزمن">
+              <div class="time-row">
+                <span id="time-current" dir="ltr">0:00.0</span>
+                <span id="active-scene-chip">مشهد 1 / 4</span>
+                <span id="time-total" dir="ltr">0:17.5</span>
+              </div>
+            </div>
+
+            <button id="btn-mute" class="icon-btn" type="button" title="كتم الصوت" aria-label="كتم أو تشغيل الصوت">
+              <svg id="vol-on-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg id="vol-off-icon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+          </div>
+
+          <div id="scene-strip" class="scene-strip" aria-label="القفز بين المشاهد"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="التنقل الرئيسي">
+      <button class="mob-tab active" data-mob-tab="preview" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>معاينة</span>
+      </button>
+      <button class="mob-tab" data-mob-tab="script" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>سكريبت</span>
+      </button>
+      <button class="mob-tab" data-mob-tab="scenes" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg>
+        <span>مشاهد</span>
+      </button>
+      <button class="mob-tab" data-mob-tab="audio" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>صوت</span>
+      </button>
+      <button class="mob-tab" data-mob-tab="export" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>تصدير</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Gemini API Key Modal -->
+  <div id="gemini-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title">
+    <div class="modal-backdrop" data-close-modal="gemini-modal"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="gemini-modal-title">مفتاح Gemini API (اختياري)</h2>
+        <button class="icon-btn" type="button" data-close-modal="gemini-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="modal-desc">
+        لا يوجد أي مفتاح مدمج في الكود. عند إدخال مفتاحك من Google AI Studio يتم إرساله مباشرة من متصفحك إلى Google فقط.
+      </p>
+      <div class="field">
+        <label for="gemini-key-input">مفتاح API</label>
+        <input id="gemini-key-input" type="password" dir="ltr" placeholder="AIza..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="gemini-model-input">اسم النموذج</label>
+        <input id="gemini-model-input" type="text" dir="ltr" value="gemini-2.5-flash" placeholder="gemini-2.5-flash">
+      </div>
+      <label class="checkbox-row">
+        <input id="gemini-remember" type="checkbox">
+        <span>حفظ المفتاح محليًا على هذا الجهاز فقط</span>
+      </label>
+      <div class="modal-actions">
+        <button id="btn-save-gemini" class="btn btn-primary" type="button">حفظ المفتاح</button>
+        <button id="btn-clear-gemini" class="btn btn-ghost danger-text" type="button">مسح المفتاح</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal (for iOS Safari & manual install) -->
+  <div id="install-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-backdrop" data-close-modal="install-modal"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="install-modal-title">تثبيت موشن ستوديو على هاتفك</h2>
+        <button class="icon-btn" type="button" data-close-modal="install-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <ol class="install-steps">
+        <li><strong>على أندرويد (Chrome):</strong> اضغط على قائمة النقاط الثلاث أعلى المتصفح ثم اختر <em>تثبيت التطبيق</em> أو <em>الإضافة إلى الشاشة الرئيسية</em>.</li>
+        <li><strong>على آيفون (Safari):</strong> اضغط على زر <em>المشاركة</em> أسفل الشاشة ثم اختر <em>إضافة إلى الشاشة الرئيسية</em> (Add to Home Screen).</li>
+        <li>بعد التثبيت سيظهر التطبيق بأيقونته على الشاشة الرئيسية ويعمل بدون إنترنت لتعديل المشاهد.</li>
+      </ol>
+      <button class="btn btn-primary btn-block" type="button" data-close-modal="install-modal">حسناً</button>
+    </div>
+  </div>
+
+  <!-- Exporting Progress Overlay -->
+  <div id="export-overlay" class="export-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="export-dialog">
+      <div class="export-spinner"></div>
+      <h3>جاري تصدير الفيديو...</h3>
+      <p id="export-progress-scene">المشهد 1 من 4</p>
+      <div class="progress-track">
+        <div id="export-progress-bar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="export-progress-pct">0%</span>
+        <span id="export-progress-time" dir="ltr">0:00 / 0:17</span>
+      </div>
+      <button id="btn-cancel-export" class="btn btn-ghost btn-sm" type="button">إلغاء التصدير</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="./js/utils.js" defer></script>
+  <script src="./js/icons.js" defer></script>
+  <script src="./js/scenes.js" defer></script>
+  <script src="./js/audio.js" defer></script>
+  <script src="./js/engine.js" defer></script>
+  <script src="./js/gemini.js" defer></script>
+  <script src="./js/exporter.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
